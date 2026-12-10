@@ -40,3 +40,16 @@ jobs:
         run: |
           chmod +x .github/scripts/zowe_operations.sh
           .github/scripts/zowe_operations.sh
+      
+      - name: Test SSH connection
+        timeout-minutes: 2
+        env:
+          ZOWE_OPT_USER: ${{ secrets.ZOWE_USERNAME }}
+          ZOWE_OPT_PASSWORD: ${{ secrets.ZOWE_PASSWORD }}
+          ZOWE_SSH_HOST_KEY: ${{ secrets.ZOWE_SSH_HOST_KEY }}
+        run: |
+          echo "Testing SSH connection..."
+          zowe zos-ssh issue command "pwd" \
+            --host 204.90.115.200 \
+            --port 22 \
+            --host-key "$ZOWE_SSH_HOST_KEY"
