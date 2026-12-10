@@ -11,3 +11,13 @@ echo "Listing home directory..."
 zowe zos-files list uss-files "/z/$LOWERCASE_USERNAME"
 
 echo "Connection test completed successfully."
+
+echo "Creating COBOL Check directory..."
+
+zowe zos-files create uss-directory \
+    "/z/$LOWERCASE_USERNAME/cobolcheck"
+
+echo "Verifying directory..."
+
+zowe zos-files list uss-files \
+    "/z/$LOWERCASE_USERNAME/cobolcheck"
