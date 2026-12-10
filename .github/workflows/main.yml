@@ -93,3 +93,44 @@ jobs:
           grep -q "0 CALLS NOT MOCKED" test-results.txt
           
           echo "COBOL Check validation successful"
+      - name: Submit EMPPAY unit tests
+        timeout-minutes: 5
+        shell: bash
+        env:
+          ZOWE_OPT_USER: ${{ secrets.ZOWE_USERNAME }}
+          ZOWE_OPT_PASSWORD: ${{ secrets.ZOWE_PASSWORD }}
+          ZOWE_OPT_HOST: '204.90.115.200'
+          ZOWE_OPT_PORT: '10443'
+          ZOWE_OPT_REJECT_UNAUTHORIZED: 'false'
+        run: |
+          echo "Submitting EMPPAY unit tests..."
+
+          JOB_ID=$(zowe zos-jobs submit data-set \
+            "$ZOWE_OPT_USER.JCL(EMPTEST)" \
+            --wait-for-output \
+            --rff jobid --rft string)
+
+          echo "Job ID: $JOB_ID"
+
+          echo "Job status:"
+          zowe zos-jobs view job-status-by-jobid "$JOB_ID"
+
+          echo "Available spool files:"
+          zowe zos-jobs list spool-files-by-jobid "$JOB_ID"
+
+          SPOOL_ID=$(zowe zos-jobs list spool-files-by-jobid \
+            "$JOB_ID" --rfj | jq -er \
+            '.data[] | select(.stepname == "RUN" and .ddname == "SYSOUT") | .id')
+
+          echo "EMPPAY test results:"
+          zowe zos-jobs view spool-file-by-id \
+            "$JOB_ID" "$SPOOL_ID" | tee emp-test-results.txt
+
+          echo "Validating EMPPAY test results..."
+
+          grep -Eq '^[[:space:]]*4 TEST CASES WERE EXECUTED[[:space:]]*$' emp-test-results.txt
+          grep -Eq '^[[:space:]]*4 PASSED[[:space:]]*$' emp-test-results.txt
+          grep -Eq '^[[:space:]]*0 FAILED[[:space:]]*$' emp-test-results.txt
+          grep -Eq '^[[:space:]]*0 CALLS NOT MOCKED[[:space:]]*$' emp-test-results.txt
+
+          echo "EMPPAY validation successful"
