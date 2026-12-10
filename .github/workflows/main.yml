@@ -18,6 +18,16 @@ jobs:
           distribution: 'temurin'
           java-version: '11'
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Install Zowe CLI
+        run: |
+          npm install -g @zowe/cli@zowe-v3-lts
+          zowe --version
+
       - name: Run COBOL Check
         env:
           ZOWE_USERNAME: ${{ secrets.ZOWE_USERNAME }}
