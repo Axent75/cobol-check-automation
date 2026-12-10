@@ -169,8 +169,8 @@ jobs:
 
           echo "Validating DEPTPAY test results..."
 
-          grep -Eq '^[[:space:]]*2 TEST CASES WERE EXECUTED[[:space:]]*$' dept-test-results.txt
-          grep -Eq '^[[:space:]]*2 PASSED[[:space:]]*$' dept-test-results.txt
+          grep -Eq '^[[:space:]]*3 TEST CASES WERE EXECUTED[[:space:]]*$' dept-test-results.txt
+          grep -Eq '^[[:space:]]*3 PASSED[[:space:]]*$' dept-test-results.txt
           grep -Eq '^[[:space:]]*0 FAILED[[:space:]]*$' dept-test-results.txt
           grep -Eq '^[[:space:]]*0 CALLS NOT MOCKED[[:space:]]*$' dept-test-results.txt
 
