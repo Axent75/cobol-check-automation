@@ -4,20 +4,22 @@ set -euo pipefail
 
 LOWERCASE_USERNAME=$(echo "$ZOWE_USERNAME" | tr '[:upper:]' '[:lower:]')
 
+USS_DIR="/z/$LOWERCASE_USERNAME/cobolcheck"
+
 echo "Testing connection to z/OSMF..."
 zowe zosmf check status
 
-echo "Listing home directory..."
-zowe zos-files list uss-files "/z/$LOWERCASE_USERNAME"
+echo "Checking directory..."
+zowe zos-files list uss-files "$USS_DIR"
 
-echo "Connection test completed successfully."
+echo "Uploading COBOL Check..."
+zowe zos-files upload dir-to-uss \
+    "./cobol-check" \
+    "$USS_DIR" \
+    --recursive \
+    --binary-files "cobol-check-0.2.9.jar"
 
-echo "Creating COBOL Check directory..."
+echo "Verifying upload..."
+zowe zos-files list uss-files "$USS_DIR"
 
-zowe zos-files create uss-directory \
-    "/z/$LOWERCASE_USERNAME/cobolcheck"
-
-echo "Verifying directory..."
-
-zowe zos-files list uss-files \
-    "/z/$LOWERCASE_USERNAME/cobolcheck"
+echo "Upload completed successfully."
