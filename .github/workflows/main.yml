@@ -83,4 +83,13 @@ jobs:
             '.data[] | select(.stepname == "RUN" and .ddname == "SYSOUT") | .id')
 
           echo "COBOL Check test results:"
-          zowe zos-jobs view spool-file-by-id "$JOB_ID" "$SPOOL_ID"
+          zowe zos-jobs view spool-file-by-id "$JOB_ID" "$SPOOL_ID" | tee test-results.txt
+          
+          echo "Validating COBOL Check results..."
+          
+          grep -q "60 TEST CASES WERE EXECUTED" test-results.txt
+          grep -q "35 PASSED" test-results.txt
+          grep -q "25 FAILED" test-results.txt
+          grep -q "0 CALLS NOT MOCKED" test-results.txt
+          
+          echo "COBOL Check validation successful"
