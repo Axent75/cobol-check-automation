@@ -29,9 +29,14 @@ jobs:
           zowe --version
 
       - name: Run COBOL Check
+        timeout-minutes: 3
         env:
           ZOWE_USERNAME: ${{ secrets.ZOWE_USERNAME }}
-          ZOWE_PASSWORD: ${{ secrets.ZOWE_PASSWORD }}
+          ZOWE_OPT_USER: ${{ secrets.ZOWE_USERNAME }}
+          ZOWE_OPT_PASSWORD: ${{ secrets.ZOWE_PASSWORD }}
+          ZOWE_OPT_HOST: '204.90.115.200'
+          ZOWE_OPT_PORT: '10443'
+          ZOWE_OPT_REJECT_UNAUTHORIZED: 'false'
         run: |
           chmod +x .github/scripts/zowe_operations.sh
           .github/scripts/zowe_operations.sh
