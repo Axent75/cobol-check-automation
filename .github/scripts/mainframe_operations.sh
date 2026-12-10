@@ -43,7 +43,8 @@ run_cobolcheck() {
     fi
 }
 
-# Generate test program for NUMBERS
+# Generate COBOL test programs
 run_cobolcheck NUMBERS NUMTEST
+run_cobolcheck EMPPAY EMPTEST
 
 echo "Mainframe operations completed"
