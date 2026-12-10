@@ -64,6 +64,25 @@ jobs:
           ZOWE_OPT_REJECT_UNAUTHORIZED: 'false'
         run: |
           echo "Submitting COBOL unit tests..."
-          zowe zos-jobs submit data-set \
+        run: |
+          echo "Submitting COBOL unit tests..."
+
+          JOB_ID=$(zowe zos-jobs submit data-set \
             "$ZOWE_OPT_USER.JCL(NUMTEST)" \
-            --view-all-spool-content
+            --wait-for-output \
+            --rff jobid --rft string)
+
+          echo "Job ID: $JOB_ID"
+
+          echo "Job status:"
+          zowe zos-jobs view job-status-by-jobid "$JOB_ID"
+
+          echo "Available spool files:"
+          zowe zos-jobs list spool-files-by-jobid "$JOB_ID"
+
+          SPOOL_ID=$(zowe zos-jobs list spool-files-by-jobid \
+            "$JOB_ID" --rfj | jq -er \
+            '.data[] | select(.stepname == "RUN" and .ddname == "SYSOUT") | .id')
+
+          echo "COBOL Check test results:"
+          zowe zos-jobs view spool-file-by-id "$JOB_ID" "$SPOOL_ID"
