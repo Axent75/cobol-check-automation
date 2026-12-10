@@ -134,3 +134,44 @@ jobs:
           grep -Eq '^[[:space:]]*0 CALLS NOT MOCKED[[:space:]]*$' emp-test-results.txt
 
           echo "EMPPAY validation successful"
+      - name: Submit DEPTPAY unit tests
+        timeout-minutes: 5
+        shell: bash
+        env:
+          ZOWE_OPT_USER: ${{ secrets.ZOWE_USERNAME }}
+          ZOWE_OPT_PASSWORD: ${{ secrets.ZOWE_PASSWORD }}
+          ZOWE_OPT_HOST: '204.90.115.200'
+          ZOWE_OPT_PORT: '10443'
+          ZOWE_OPT_REJECT_UNAUTHORIZED: 'false'
+        run: |
+          echo "Submitting DEPTPAY unit tests..."
+
+          JOB_ID=$(zowe zos-jobs submit data-set \
+            "$ZOWE_OPT_USER.JCL(DEPTTEST)" \
+            --wait-for-output \
+            --rff jobid --rft string)
+
+          echo "Job ID: $JOB_ID"
+
+          echo "Job status:"
+          zowe zos-jobs view job-status-by-jobid "$JOB_ID"
+
+          echo "Available spool files:"
+          zowe zos-jobs list spool-files-by-jobid "$JOB_ID"
+
+          SPOOL_ID=$(zowe zos-jobs list spool-files-by-jobid \
+            "$JOB_ID" --rfj | jq -er \
+            '.data[] | select(.stepname == "RUN" and .ddname == "SYSOUT") | .id')
+
+          echo "DEPTPAY test results:"
+          zowe zos-jobs view spool-file-by-id \
+            "$JOB_ID" "$SPOOL_ID" | tee dept-test-results.txt
+
+          echo "Validating DEPTPAY test results..."
+
+          grep -Eq '^[[:space:]]*2 TEST CASES WERE EXECUTED[[:space:]]*$' dept-test-results.txt
+          grep -Eq '^[[:space:]]*2 PASSED[[:space:]]*$' dept-test-results.txt
+          grep -Eq '^[[:space:]]*0 FAILED[[:space:]]*$' dept-test-results.txt
+          grep -Eq '^[[:space:]]*0 CALLS NOT MOCKED[[:space:]]*$' dept-test-results.txt
+
+          echo "DEPTPAY validation successful"
