@@ -23,3 +23,13 @@ echo "Verifying upload..."
 zowe zos-files list uss-files "$USS_DIR"
 
 echo "Upload completed successfully."
+
+echo "Uploading mainframe operations script..."
+
+zowe zos-files upload file-to-uss \
+    ".github/scripts/mainframe_operations.sh" \
+    "$USS_DIR/mainframe_operations.sh"
+
+echo "Verifying upload..."
+
+zowe zos-files list uss-files "$USS_DIR"
