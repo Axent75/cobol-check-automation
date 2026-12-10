@@ -17,7 +17,7 @@ zowe zos-files upload dir-to-uss \
     "./cobol-check" \
     "$USS_DIR" \
     --recursive \
-    --binary-files "cobol-check-0.2.9.jar"
+    --binary-files "cobol-check-0.2.19.jar"
 
 echo "Verifying upload..."
 zowe zos-files list uss-files "$USS_DIR"
