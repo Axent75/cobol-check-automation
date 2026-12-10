@@ -53,3 +53,17 @@ jobs:
             --host 204.90.115.200 \
             --port 22 \
             --host-key "$ZOWE_SSH_HOST_KEY"
+
+      - name: Submit COBOL unit tests
+        timeout-minutes: 5
+        env:
+          ZOWE_OPT_USER: ${{ secrets.ZOWE_USERNAME }}
+          ZOWE_OPT_PASSWORD: ${{ secrets.ZOWE_PASSWORD }}
+          ZOWE_OPT_HOST: '204.90.115.200'
+          ZOWE_OPT_PORT: '10443'
+          ZOWE_OPT_REJECT_UNAUTHORIZED: 'false'
+        run: |
+          echo "Submitting COBOL unit tests..."
+          zowe zos-jobs submit data-set \
+            "$ZOWE_OPT_USER.JCL(NUMTEST)" \
+            --view-all-spool-content
