@@ -41,6 +41,17 @@ run_cobolcheck() {
         echo "Generated COBOL test program not found"
         exit 1
     fi
+
+    # Check and copy JCL
+    if [ -s "${member}.JCL" ]; then
+        cp -T "${member}.JCL" \
+            "//'${ZOWE_USERNAME}.JCL($member)'"
+
+        echo "Copied JCL to ${ZOWE_USERNAME}.JCL($member)"
+    else
+        echo "JCL file ${member}.JCL not found or empty"
+        exit 1
+    fi
 }
 
 # Generate COBOL test programs
