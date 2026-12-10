@@ -64,8 +64,6 @@ jobs:
           ZOWE_OPT_REJECT_UNAUTHORIZED: 'false'
         run: |
           echo "Submitting COBOL unit tests..."
-        run: |
-          echo "Submitting COBOL unit tests..."
 
           JOB_ID=$(zowe zos-jobs submit data-set \
             "$ZOWE_OPT_USER.JCL(NUMTEST)" \
